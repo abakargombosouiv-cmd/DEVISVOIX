@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>DevisVoix</title>
+<meta name="claude:search" content="DevisVoix est une application de devis pour artisans : on décrit un chantier à voix haute, l'IA en tire les lignes du devis, les totaux sont calculés en FCFA et le devis se télécharge en PDF. Interface bleu nuit et orange, avec tableau de bord, clients et page de tarifs. Proche d'un outil de facturation pour plombiers, électriciens et maçons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6FA;--card:#fff;--ink:#0F1B3D;--mut:#5A6485;--line:#DCE0EC;--acc:#C65A08;--onacc:#fff;--side:#0F1B3D;--warn:#FFF1E0;--warnb:#E8731A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1230;--card:#121D45;--ink:#EDF0FA;--mut:#9AA5C8;--line:#243060;--acc:#F28C28;--onacc:#0A1230;--side:#070D24;--warn:#2B2236;--warnb:#F28C28;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A1230;--card:#121D45;--ink:#EDF0FA;--mut:#9AA5C8;--line:#243060;--acc:#F28C28;--onacc:#0A1230;--side:#070D24;--warn:#2B2236;--warnb:#F28C28;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+#app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#fff;padding:22px 14px;position:sticky;top:0;align-self:start;height:100vh}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px 22px;font:800 20px "Bricolage Grotesque",sans-serif}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;color:#C9D1EE}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button.cur{background:#F28C28;color:#0F1B3D;font-weight:600}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #F28C28;outline-offset:2px}
+main{padding:28px clamp(16px,4vw,44px) 60px;max-width:1080px;width:100%}
+h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:6px}
+h2{font-size:20px;font-weight:600;margin:28px 0 10px}
+p.sub{color:var(--mut);margin:0 0 22px;max-width:60ch}
+.btn{font:600 15px "Instrument Sans",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.p{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.st b{display:block;font:800 26px "Bricolage Grotesque",sans-serif}
+.st span{color:var(--mut);font-size:13px}
+.bars{display:flex;gap:10px;align-items:flex-end;height:150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mut)}
+.bars i{display:block;width:100%;max-width:46px;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--mut);font-weight:500}
+.wrap{overflow-x:auto}
+.mic{display:grid;place-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px 18px;margin-bottom:16px}
+#mic{all:unset;cursor:pointer;width:112px;height:112px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(242,140,40,.18)}
+#mic:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+#mic.on{animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:0 0 0 20px rgba(242,140,40,.1)}}
+@media (prefers-reduced-motion:reduce){#mic.on{animation:none;box-shadow:0 0 0 18px rgba(242,140,40,.3)}}
+#part{color:var(--mut);min-height:22px;font-style:italic}
+.warn{background:var(--warn);border-left:4px solid var(--warnb);padding:10px 14px;border-radius:6px;margin:12px 0}
+.ln{display:grid;grid-template-columns:minmax(0,3fr) 70px 70px 120px 130px 110px 36px;gap:6px;align-items:end;margin-bottom:8px}
+.ln.h{font-size:12px;color:var(--mut)}
+.ln .t{padding:9px 0;text-align:right;font-weight:600}
+.miss{border-color:var(--warnb)!important;background:var(--warn)!important}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tot{margin-left:auto;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .big{font:800 22px "Bricolage Grotesque",sans-serif;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.pl.f{border:2px solid var(--acc)}
+.pl b{font:800 30px "Bricolage Grotesque",sans-serif}
+.pl ul{padding-left:18px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+@media (max-width:820px){
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+ .logo{display:none}
+ nav{flex-direction:row;overflow-x:auto}
+ nav button{white-space:nowrap;font-size:14px}
+ main{padding-bottom:100px}
+ .ln{grid-template-columns:1fr 1fr}
+ .ln>:first-child{grid-column:1/-1}
+ .ln.h{display:none}
+}
+@media print{aside{display:none}}
+</style></head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fd=s=>s.split('-').reverse().join('/');
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+(+n||0));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S={clients:[],quotes:[],seq:0,me:{name:'',trade:'',phone:'',addr:''}};
+try{const r=localStorage.getItem('dv1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const store=()=>{try{localStorage.setItem('dv1',JSON.stringify(S))}catch(e){}};
+let V=S.quotes.length?'dash':'new',D=null,T='',DIC=null,DL=null,SMP=null,busy=false,listening=false,tt;
+const TRADES=['prestation','main-d\'œuvre','matériau'];
+const STAT=['brouillon','envoyé','accepté','refusé'];
+const LOGO='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M6 3h15l7 7v21H6z" fill="#fff"/><path d="M21 3v7h7" fill="#C9D1EE"/><rect x="13" y="12" width="6" height="10" rx="3" fill="#E8731A"/><path d="M10.5 19a5.5 5.5 0 0 0 11 0M16 24.5V28" stroke="#0F1B3D" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3400)}
+const newQ=()=>({id:uid(),num:'',date:today(),clientId:'',clientName:'',status:'brouillon',lines:[],disc:0,tax:0,valid:30,pay:'30 % à la commande, solde à la fin des travaux',notes:'',ask:[]});
+function tot(q){const sub=q.lines.reduce((a,l)=>a+Math.round((+l.q||0)*(+l.p||0)),0);const da=Math.round(sub*(+q.disc||0)/100);const ht=sub-da;const tx=Math.round(ht*(+q.tax||0)/100);return{sub,da,ht,tx,ttc:ht+tx}}
+const missing=q=>q.lines.filter(l=>l.p==null||l.q==null).length;
+
+/* ---------- navigation ---------- */
+const NAV=[['dash','Tableau de bord'],['new','Nouveau devis'],['list','Mes devis'],['cli','Clients'],['me','Mon entreprise'],['plans','Tarifs']];
+function go(v){V=v;render();scrollTo(0,0)}
+function render(){
+ $('#app').innerHTML=`<aside><div class="logo">${LOGO}DevisVoix</div><nav>${NAV.map(([k,l])=>`<button class="${V===k||(V==='edit'&&k==='new')?'cur':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav></aside><main>${VIEWS[V]()}</main>`;
+ if(V==='new'){const x=$('#tr');if(x)x.value=T}
+}
+
+/* ---------- vues ---------- */
+const VIEWS={
+dash(){
+ const Q=S.quotes,ac=Q.filter(q=>q.status==='accepté'),ca=ac.reduce((a,q)=>a+tot(q).ttc,0);
+ const M=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'],mo=[];
+ for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+pad(d.getMonth()+1);mo.push({k,l:M[d.getMonth()],v:ac.filter(q=>q.date.slice(0,7)===k).reduce((a,q)=>a+tot(q).ttc,0)})}
+ const mx=Math.max(1,...mo.map(m=>m.v));
+ return `<h1>Tableau de bord</h1><p class="sub">Vos devis en un coup d'œil. Le chiffre d'affaires compte les devis acceptés.</p>
+ <div class="row" style="margin-bottom:16px"><button class="btn p" onclick="go('new')">Créer un devis vocal</button></div>
+ <div class="stats"><div class="st"><b>${Q.length}</b><span>Devis au total</span></div><div class="st"><b>${Q.filter(q=>q.status!=='brouillon').length}</b><span>Devis envoyés</span></div><div class="st"><b>${ac.length}</b><span>Devis acceptés</span></div><div class="st"><b>${Q.filter(q=>q.status==='envoyé').length}</b><span>Devis en attente</span></div><div class="st"><b>${fm(ca)}</b><span>FCFA de chiffre d'affaires estimé</span></div></div>
+ <h2>Revenus des 6 derniers mois</h2><div class="bars">${mo.map(m=>`<div title="${fm(m.v)} FCFA"><span>${m.v?fm(m.v/1000)+' k':''}</span><i style="height:${Math.round(m.v/mx*100)}px"></i><span>${m.l}</span></div>`).join('')}</div>
+ <h2>Derniers devis</h2>${qTable(Q.slice(0,5))}`},
+new(){
+ return `<h1>Décrivez le chantier à voix haute</h1><p class="sub">Dites les travaux, les quantités et les prix que vous connaissez. Ce que vous ne dites pas reste vide : DevisVoix ne devine aucun prix.</p>
+ <div class="mic">${DIC?`<button id="mic" onclick="mic()" aria-label="Parler" aria-pressed="false"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><b id="miclab">Appuyez pour parler</b>`:`<b>La dictée n'est pas disponible dans cette vue</b><span class="sub" style="margin:0">Tapez ou collez la description ci-dessous.</span>`}<div id="part" aria-live="polite"></div>
+ <textarea id="tr" rows="5" placeholder="Ex. : Rénover une salle de bain de 12 mètres carrés, carrelage à 15 000 FCFA le mètre carré, main-d'œuvre 80 000 FCFA." oninput="T=this.value" aria-label="Description des travaux"></textarea>
+ <div class="row"><button class="btn p" onclick="analyse()" ${busy?'disabled':''}>${busy?'Analyse en cours…':'Analyser la description'}</button><button class="btn" onclick="manual()">Saisie manuelle</button></div></div>`},
+edit(){
+ const t=tot(D),m=missing(D);
+ return `<h1>${D.num?esc(D.num):'Nouveau devis'}</h1><p class="sub">Vérifiez chaque ligne avant d'enregistrer.</p>
+ ${D.ask&&D.ask.length?`<div class="warn"><b>À préciser avec le client :</b><ul style="margin:6px 0 0;padding-left:18px">${D.ask.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+ ${m?`<div class="warn">${m} ligne${m>1?'s':''} sans prix ou sans quantité. Renseignez-les avant de générer le PDF.</div>`:''}
+ <div class="g2"><div><label for="cn">Client</label><input id="cn" list="cl" value="${esc(D.clientName)}" oninput="sF('clientName',this.value)"><datalist id="cl">${S.clients.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div><div><label for="dt">Date</label><input id="dt" type="date" value="${D.date}" onchange="sF('date',this.value)"></div></div>
+ <h2>Prestations</h2><div class="ln h"><span>Description</span><span>Qté</span><span>Unité</span><span>Prix unitaire</span><span>Type</span><span style="text-align:right">Total</span><span></span></div>
+ ${D.lines.map((l,i)=>`<div class="ln"><input aria-label="Description" value="${esc(l.d)}" oninput="sL(${i},'d',this.value)"><input aria-label="Quantité" type="number" min="0" step="any" value="${l.q==null?'':l.q}" class="${l.q==null?'miss':''}" oninput="sL(${i},'q',this.value)"><input aria-label="Unité" value="${esc(l.u)}" oninput="sL(${i},'u',this.value)"><input aria-label="Prix unitaire en FCFA" type="number" min="0" step="any" value="${l.p==null?'':l.p}" class="${l.p==null?'miss':''}" oninput="sL(${i},'p',this.value)"><select aria-label="Type" onchange="sL(${i},'t',this.value)">${TRADES.map(x=>`<option ${x===l.t?'selected':''}>${x}</option>`).join('')}</select><span class="t" id="lt${i}">${fm((+l.q||0)*(+l.p||0))} FCFA</span><button class="btn" aria-label="Supprimer la ligne" onclick="delL(${i})">✕</button></div>`).join('')}
+ <button class="btn" onclick="addL()">Ajouter une ligne</button>
+ <div class="g2" style="margin-top:18px"><div><label for="ds">Remise (%)</label><input id="ds" type="number" min="0" max="100" step="any" value="${D.disc}" oninput="sF('disc',this.value)"></div><div><label for="tx">Taxe (%), 0 si non applicable</label><input id="tx" type="number" min="0" step="any" value="${D.tax}" oninput="sF('tax',this.value)"></div><div><label for="vl">Validité (jours)</label><input id="vl" type="number" min="1" value="${D.valid}" oninput="sF('valid',this.value)"></div><div><label for="st">Statut</label><select id="st" onchange="sF('status',this.value)">${STAT.map(s=>`<option ${s===D.status?'selected':''}>${s}</option>`).join('')}</select></div></div>
+ <div style="margin-top:12px"><label for="py">Conditions de paiement</label><input id="py" value="${esc(D.pay)}" oninput="sF('pay',this.value)"></div>
+ <div style="margin-top:12px"><label for="nt">Remarques</label><textarea id="nt" rows="2" oninput="sF('notes',this.value)">${esc(D.notes)}</textarea></div>
+ <div class="tot" id="tot">${totH(t)}</div>
+ <div class="row" style="margin-top:18px"><button class="btn p" onclick="saveQ()&&go('list')">Enregistrer</button><button class="btn" onclick="dlPdf()">Télécharger le PDF</button><a class="btn" target="_blank" rel="noopener" onclick="this.href=wa()">WhatsApp</a><a class="btn" onclick="this.href=mail()">E-mail</a></div>`},
+list(){return `<h1>Mes devis</h1><p class="sub">Changez le statut au fil de la négociation.</p>${qTable(S.quotes,true)}`},
+cli(){
+ return `<h1>Clients</h1><p class="sub">Les clients saisis dans un devis sont ajoutés ici automatiquement.</p>
+ <div class="row" style="margin-bottom:14px"><button class="btn p" onclick="addC()">Ajouter un client</button></div>
+ ${S.clients.length?S.clients.map((c,i)=>{const n=S.quotes.filter(q=>q.clientId===c.id);return `<div class="st" style="margin-bottom:10px"><div class="g2"><div><label>Nom</label><input value="${esc(c.name)}" onchange="uC(${i},'name',this.value)"></div><div><label>Téléphone</label><input value="${esc(c.phone)}" onchange="uC(${i},'phone',this.value)"></div><div><label>E-mail</label><input value="${esc(c.email||'')}" onchange="uC(${i},'email',this.value)"></div><div><label>Adresse</label><input value="${esc(c.addr)}" onchange="uC(${i},'addr',this.value)"></div></div><div class="row" style="margin-top:8px"><span class="sub" style="margin:0">${n.length?'Devis : '+n.map(q=>esc(q.num)).join(', '):'Aucun devis'}</span><button class="btn" ${n.length?'disabled':''} onclick="delC(${i})">Supprimer</button></div></div>`}).join(''):'<p class="sub">Aucun client. Ajoutez-en un ou créez un devis.</p>'}`},
+me(){
+ const f=(k,l)=>`<div><label>${l}</label><input value="${esc(S.me[k])}" onchange="S.me.${k}=this.value;store();toast('Enregistré')"></div>`;
+ return `<h1>Mon entreprise</h1><p class="sub">Ces informations apparaissent en en-tête de chaque PDF.</p><div class="g2">${f('name','Nom de l\'entreprise')}${f('trade','Métier')}${f('phone','Téléphone')}${f('addr','Adresse')}</div>`},
+plans(){
+ const P=[['Gratuit','0 $',['3 devis par mois','Création manuelle','Export PDF']],['Pro','5 $/mois',['50 devis par mois','Création vocale','Intelligence artificielle','Export PDF illimité','Gestion des clients'],1],['Business','12 $/mois',['Devis illimités (usage raisonnable)','Toutes les fonctions Pro','Personnalisation avancée','Plusieurs utilisateurs','Statistiques avancées']]];
+ return `<h1>Tarifs</h1><div class="warn">Paiement non connecté : Paddle Billing n'est pas branché dans cette version. Aucun abonnement ne peut être souscrit, et aucun paiement n'est simulé.</div><div class="plans" style="margin-top:16px">${P.map(p=>`<div class="pl ${p[3]?'f':''}"><h3>${p[0]}</h3><b>${p[1]}</b><ul>${p[2].map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn" disabled>Bientôt disponible</button></div>`).join('')}</div>`}
+};
+const totH=t=>`<div><span>Sous-total</span><span>${fm(t.sub)} FCFA</span></div>${t.da?`<div><span>Remise</span><span>− ${fm(t.da)} FCFA</span></div>`:''}<div><span>Total HT</span><span>${fm(t.ht)} FCFA</span></div>${t.tx?`<div><span>Taxe</span><span>${fm(t.tx)} FCFA</span></div>`:''}<div class="big"><span>${t.tx?'Total TTC':'Total à payer'}</span><span>${fm(t.ttc)} FCFA</span></div>`;
+function qTable(Q,full){
+ if(!Q.length)return '<p class="sub">Aucun devis pour l\'instant. Décrivez un chantier à voix haute pour créer le premier.</p>';
+ return `<div class="wrap"><table><tr><th>N°</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th>${full?'<th></th>':''}</tr>${Q.map(q=>`<tr><td>${esc(q.num)}</td><td>${esc(q.clientName||'—')}</td><td>${fd(q.date)}</td><td>${fm(tot(q).ttc)} FCFA</td><td>${full?`<select aria-label="Statut" onchange="setS('${q.id}',this.value)">${STAT.map(s=>`<option ${s===q.status?'selected':''}>${s}</option>`).join('')}</select>`:esc(q.status)}</td>${full?`<td><button class="btn" onclick="openQ('${q.id}')">Ouvrir</button> <button class="btn" aria-label="Supprimer" onclick="delQ('${q.id}')">✕</button></td>`:''}</tr>`).join('')}</table></div>`}
+
+/* ---------- actions ---------- */
+function uT(){$('#tot').innerHTML=totH(tot(D));D.lines.forEach((l,i)=>{const e=$('#lt'+i);if(e)e.textContent=fm((+l.q||0)*(+l.p||0))+' FCFA'})}
+function sF(k,v){D[k]=v;if(k==='clientName'){const c=S.clients.find(c=>c.name.toLowerCase()===v.trim().toLowerCase());D.clientId=c?c.id:''}uT()}
+function sL(i,k,v){D.lines[i][k]=(k==='q'||k==='p')?(v===''?null:+v):v;uT()}
+function addL(){D.lines.push({d:'',q:1,u:'u',p:null,t:'prestation'});render()}
+function delL(i){D.lines.splice(i,1);render()}
+function manual(){D=newQ();D.lines=[{d:'',q:1,u:'u',p:null,t:'prestation'}];V='edit';render()}
+function openQ(id){D=JSON.parse(JSON.stringify(S.quotes.find(q=>q.id===id)));V='edit';render();scrollTo(0,0)}
+function delQ(id){S.quotes=S.quotes.filter(q=>q.id!==id);store();render()}
+function setS(id,v){S.quotes.find(q=>q.id===id).status=v;store();toast('Statut mis à jour')}
+function addC(){S.clients.unshift({id:uid(),name:'Nouveau client',phone:'',email:'',addr:''});store();render()}
+function uC(i,k,v){const c=S.clients[i];c[k]=v;if(k==='name')S.quotes.forEach(q=>{if(q.clientId===c.id)q.clientName=v});store();toast('Enregistré')}
+function delC(i){S.clients.splice(i,1);store();render()}
+function saveQ(){
+ if(!D.lines.length){toast('Ajoutez au moins une ligne');return false}
+ const nm=D.clientName.trim();let c=S.clients.find(c=>c.name.toLowerCase()===nm.toLowerCase());
+ if(!c&&nm){c={id:uid(),name:nm,phone:'',email:'',addr:''};S.clients.push(c)}
+ D.clientId=c?c.id:'';D.clientName=nm;
+ if(!D.num)D.num='DV-'+new Date().getFullYear()+'-'+pad(++S.seq).padStart(4,'0');
+ const i=S.quotes.findIndex(x=>x.id===D.id);if(i<0)S.quotes.unshift(JSON.parse(JSON.stringify(D)));else S.quotes[i]=JSON.parse(JSON.stringify(D));
+ store();toast('Devis enregistré');return true}
+
+/* ---------- voix et IA ---------- */
+const U=n=>(window.claude&&claude.use)?claude.use(n).catch(()=>null):Promise.resolve(null);
+function mic(){
+ if(listening){DIC.stop();return}
+ DIC.start({language:'fr-FR'}).catch(e=>toast(e&&e.code==='not_granted'?'Micro refusé : tapez la description':'Dictée impossible, tapez la description'))}
+U('dictation').then(d=>{if(!d)return;DIC=d;
+ d.onPartial(e=>{const p=$('#part');if(p)p.textContent=e.text});
+ d.onFinal(e=>{T=(T+' '+e.text).trim();const x=$('#tr'),p=$('#part');if(x)x.value=T;if(p)p.textContent=''});
+ d.onState(e=>{listening=e.state==='listening'||e.state==='starting';const b=$('#mic'),l=$('#miclab');if(b){b.classList.toggle('on',listening);b.setAttribute('aria-pressed',listening)}if(l)l.textContent=listening?'Je vous écoute… appuyez pour arrêter':'Appuyez pour parler'});
+ if(V==='new')render()});
+U('sample').then(s=>{SMP=s});
+U('downloads').then(d=>{DL=d});
+async function analyse(){
+ T=($('#tr')||{value:T}).value;
+ if(!T.trim()){toast("Décrivez d'abord les travaux");return}
+ if(!SMP){toast("L'analyse IA n'est pas disponible ici : utilisez la saisie manuelle");return}
+ busy=true;render();
+ try{
+  const r=await SMP.json(`Tu aides des artisans francophones à écrire des devis en FCFA. Corrige les erreurs de transcription vocale et reformule chaque prestation de façon professionnelle. N'invente JAMAIS un prix ni une quantité : mets null si l'artisan ne l'a pas donné. Si un prix est donné pour une unité (ex. 15 000 FCFA le m²) et une surface est donnée, q = surface et p = prix par unité. Une main-d'œuvre globale est q=1, u="forfait". Pour chaque information manquante, ajoute une question courte dans "questions". Réponds uniquement par un objet JSON : {"client":string|null,"lines":[{"d":string,"q":number|null,"u":"m²"|"u"|"forfait"|"h"|"ml"|"m","p":number|null,"t":"prestation"|"main-d'œuvre"|"matériau"}],"questions":[string]}.\nDescription de l'artisan :\n"""${T}"""`,{modelTier:'quick',cache:false});
+  D=newQ();D.clientName=r.client||'';D.ask=(r.questions||[]).map(String);
+  D.lines=(r.lines||[]).map(l=>({d:String(l.d||''),q:l.q==null?null:+l.q,u:String(l.u||''),p:l.p==null?null:+l.p,t:TRADES.includes(l.t)?l.t:'prestation'}));
+  if(!D.lines.length){toast("Aucune prestation trouvée : précisez la description");D=null}else V='edit';
+ }catch(e){toast(e&&e.code==='not_granted'?'Autorisation refusée : utilisez la saisie manuelle':'Analyse impossible, réessayez')}
+ busy=false;render()}
+
+/* ---------- PDF et partage ---------- */
+function mkPdf(q){
+ const J=window.jspdf;if(!J)return null;
+ const d=new J.jsPDF({unit:'mm',format:'a4'}),t=tot(q),me=S.me,W=210,cl=S.clients.find(c=>c.id===q.clientId)||{};
+ d.setFillColor(15,27,61);d.rect(0,0,W,32,'F');d.setFillColor(232,115,26);d.rect(0,32,W,2,'F');
+ d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(22);d.text('DEVIS',14,17);
+ d.setFontSize(10);d.setFont('helvetica','normal');d.text(q.num+'  |  '+fd(q.date),14,25);
+ d.setFont('helvetica','bold');d.text(me.name||'Mon entreprise',W-14,15,{align:'right'});
+ d.setFont('helvetica','normal');d.text([me.trade,me.phone,me.addr].filter(Boolean).join(' - '),W-14,22,{align:'right',maxWidth:100});
+ d.setTextColor(15,27,61);d.setFontSize(10);d.setFont('helvetica','bold');d.text('Client',14,46);d.setFont('helvetica','normal');
+ d.text([q.clientName||'-',cl.phone,cl.email,cl.addr].filter(Boolean),14,52);
+ let y=76;d.setFillColor(238,241,248);d.rect(14,y-5,W-28,8,'F');d.setFont('helvetica','bold');d.setFontSize(9);
+ d.text('Description',16,y);d.text('Qté',120,y,{align:'right'});d.text('Prix unitaire',156,y,{align:'right'});d.text('Total',W-16,y,{align:'right'});
+ y+=8;d.setFont('helvetica','normal');
+ q.lines.forEach(l=>{const ds=d.splitTextToSize(l.d+(l.t?' ('+l.t+')':''),92),h=ds.length*4.5+3;if(y+h>265){d.addPage();y=20}
+  d.text(ds,16,y);d.text((l.q+' '+(l.u||'')).trim(),120,y,{align:'right'});d.text(fm(l.p),156,y,{align:'right'});d.text(fm(Math.round(l.q*l.p)),W-16,y,{align:'right'});
+  d.setDrawColor(220,224,236);d.line(14,y+h-3.5,W-14,y+h-3.5);y+=h});
+ if(y>225){d.addPage();y=20}
+ y+=4;const row=(a,b,bd)=>{d.setFont('helvetica',bd?'bold':'normal');d.text(a,122,y);d.text(b,W-16,y,{align:'right'});y+=6};
+ row('Sous-total',fm(t.sub)+' FCFA');if(q.disc)row('Remise ('+q.disc+' %)','- '+fm(t.da)+' FCFA');row('Total HT',fm(t.ht)+' FCFA');if(q.tax)row('Taxe ('+q.tax+' %)',fm(t.tx)+' FCFA');
+ d.setFillColor(15,27,61);d.rect(120,y-4,W-134,9,'F');d.setTextColor(255,255,255);d.setFontSize(11);d.setFont('helvetica','bold');d.text(t.tx?'Total TTC':'Total à payer',122,y+2);d.text(fm(t.ttc)+' FCFA',W-16,y+2,{align:'right'});
+ d.setTextColor(15,27,61);d.setFontSize(9);d.setFont('helvetica','normal');y+=16;
+ const ct=d.splitTextToSize('Conditions de paiement : '+q.pay+'\nDevis valable '+q.valid+' jours, jusqu\'au '+fd(addDays(q.date,q.valid))+'.'+(q.notes?'\n'+q.notes:''),W-28);
+ d.text(ct,14,y);y+=ct.length*4.5+8;if(y>235){d.addPage();y=20}
+ d.setDrawColor(15,27,61);d.rect(14,y,85,30);d.rect(W-99,y,85,30);
+ d.text('Bon pour accord - signature du client',16,y+5);d.text('Signature de l\'artisan',W-97,y+5);
+ d.setTextColor(120,128,150);d.setFontSize(8);d.text('Devis généré avec DevisVoix',14,288);
+ return d}
+async function dlPdf(){
+ if(!saveQ())return;
+ if(missing(D)){toast('Renseignez les prix et quantités manquants avant le PDF');return}
+ const d=mkPdf(D);if(!d){toast('Le générateur PDF ne s\'est pas chargé');return}
+ if(!DL){toast('Le téléchargement n\'est pas disponible dans cette vue');return}
+ try{await DL.save({filename:D.num+'.pdf',data:d.output('blob')})}catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible')}}
+const sum=()=>`Devis ${D.num||''} - ${S.me.name||'Mon entreprise'}\n`+D.lines.map(l=>`- ${l.d} : ${fm(Math.round((+l.q||0)*(+l.p||0)))} FCFA`).join('\n')+`\nTotal : ${fm(tot(D).ttc)} FCFA`;
+const wa=()=>'https://wa.me/?text='+encodeURIComponent(sum());
+const mail=()=>{const c=S.clients.find(c=>c.id===D.clientId);return 'mailto:'+(c&&c.email||'')+'?subject='+encodeURIComponent('Devis '+(D.num||''))+'&body='+encodeURIComponent(sum()+'\n\nLe PDF est joint à ce message.')};
+render();
+</script>
+</body></html>
